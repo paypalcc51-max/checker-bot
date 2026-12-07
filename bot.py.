@@ -1,0 +1,83 @@
+
+import os
+import logging
+from telegram import Update
+from telegram.ext import (
+    Application,
+    CommandHandler,
+    ContextTypes,
+)
+
+logging.basicConfig(level=logging.INFO)
+TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "🤖 CHECKER BOT\n"
+        "Bot de pruebas de pagos.\n\n"
+        "Usa /check para validar registros ficticios.\n"
+        "Usa /help para ver los comandos."
+    )
+
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "/start - Iniciar bot\n"
+        "/check - Procesar registros de prueba\n"
+        "/help - Ayuda\n\n"
+        "Máximo: 15 registros ficticios por lote."
+    )
+
+def luhn_valid(number):
+    digits = [int(x) for x in number if x.isdigit()]
+    if not digits or len(digits) != len(number):
+        return False
+
+    total = 0
+    parity = len(digits) % 2
+
+    for i, digit in enumerate(digits):
+        if i % 2 == parity:
+            digit *= 2
+            if digit > 9:
+                digit -= 9
+        total += digit
+
+    return total % 10 == 0
+
+async def check(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    records = context.args
+
+    if not records:
+        await update.message.reply_text(
+            "Uso: /check seguido de números ficticios de prueba."
+        )
+        return
+
+    if len(records) > 15:
+        await update.message.reply_text(
+            "Máximo permitido: 15 registros por lote."
+        )
+        return
+
+    results = []
+    for index, record in enumerate(records, start=1):
+        valid = record.isdigit() and luhn_valid(record)
+        status = "FORMATO VÁLIDO" if valid else "FORMATO NO VÁLIDO"
+        results.append(f"{index}. {status}")
+
+    await update.message.reply_text(
+        "📋 RESULTADOS DE PRUEBA\n\n" + "\n".join(results)
+    )
+
+def main():
+    if not TOKEN:
+        raise RuntimeError("Falta configurar TELEGRAM_BOT_TOKEN")
+
+    app = Application.builder().token(TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("help", help_command))
+    app.add_handler(CommandHandler("check", check))
+    app.run_polling()
+
+if __name__ == "__main__":
+    main()
