@@ -1,19 +1,23 @@
-name: Simple workflow
+name: Checker Bot Tests
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar codigo
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Configurar Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Verificar bot
+      - name: Instalar dependencias
+        run: pip install python-telegram-bot==21.6
+
+      - name: Verificar codigo
         run: python -m py_compile bot.py
