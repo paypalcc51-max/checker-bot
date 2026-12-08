@@ -1,0 +1,25 @@
+
+name: Checker Bot Tests
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install python-telegram-bot==21.6 stripe
+
+      - name: Verificar codigo
+        run: python -m py_compile bot.py
