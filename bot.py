@@ -16,7 +16,13 @@ def main():
     token = os.getenv("TELEGRAM_BOT_TOKEN")
     if not token:
         raise RuntimeError("Falta TELEGRAM_BOT_TOKEN")
+    
 
+        "🏠 AIRBNB\nhttps://www.airbnb.com\n\n"
+        "🚗 UBER\nhttps://www.uber.com\n\n"
+        "🍔 UBER EATS\nhttps://www.ubereats.com\n\n"
+        "💳 PAGOS\nPagos mediante Stripe Checkout."
+    )
     app = Application.builder().token(token).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_command))
